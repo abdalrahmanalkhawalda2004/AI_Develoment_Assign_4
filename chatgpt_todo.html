@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>تطبيق قائمة المهام</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 50px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 10px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #218838;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eee;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .actions button {
+      margin-right: 5px;
+      background: #dc3545;
+    }
+
+    .actions .done-btn {
+      background: #007bff;
+    }
+
+    .stats {
+      margin-top: 20px;
+      text-align: center;
+      background: #f1f1f1;
+      padding: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>قائمة المهام</h1>
+
+  <div class="input-group">
+    <input type="text" id="taskInput" placeholder="أدخل مهمة جديدة..." />
+    <button onclick="addTask()">إضافة</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <div class="stats">
+    <p>الإجمالي: <span id="total">0</span></p>
+    <p>المنجز: <span id="done">0</span></p>
+    <p>المتبقي: <span id="remaining">0</span></p>
+  </div>
+</div>
+
+<script>
+  let tasks = [];
+
+  function updateStats() {
+    const total = tasks.length;
+    const done = tasks.filter(t => t.completed).length;
+    const remaining = total - done;
+
+    document.getElementById("total").textContent = total;
+    document.getElementById("done").textContent = done;
+    document.getElementById("remaining").textContent = remaining;
+  }
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.textContent = task.text;
+      if (task.completed) span.classList.add("done");
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const doneBtn = document.createElement("button");
+      doneBtn.textContent = "تم";
+      doneBtn.className = "done-btn";
+      doneBtn.onclick = () => toggleTask(index);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "حذف";
+      deleteBtn.onclick = () => deleteTask(index);
+
+      actions.appendChild(doneBtn);
+      actions.appendChild(deleteBtn);
+
+      li.appendChild(span);
+      li.appendChild(actions);
+
+      list.appendChild(li);
+    });
+
+    updateStats();
+  }
+
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+
+    if (text === "") return;
+
+    tasks.push({ text, completed: false });
+    input.value = "";
+
+    renderTasks();
+  }
+
+  function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    renderTasks();
+  }
+
+  function deleteTask(index) {
+    tasks.splice(index, 1);
+    renderTasks();
+  }
+</script>
+
+</body>
+</html>

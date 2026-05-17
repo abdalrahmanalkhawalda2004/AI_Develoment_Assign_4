@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قائمة المهام</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #1a3c6e, #2c5282);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      direction: rtl;
+    }
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      width: 500px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    h1 {
+      text-align: center;
+      color: #1a3c6e;
+      font-size: 26px;
+      margin-bottom: 25px;
+    }
+    .input-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      text-align: right;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    input:focus { border-color: #1a3c6e; }
+    button {
+      padding: 12px 20px;
+      background: #1a3c6e;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #2c5282; }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      font-size: 13px;
+      color: #666;
+    }
+    .todo-list { list-style: none; }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s;
+    }
+    .todo-item:hover { background: #edf2f7; }
+    .todo-item.done { opacity: 0.6; }
+    .todo-item.done span { text-decoration: line-through; color: #999; }
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .todo-item span { flex: 1; font-size: 15px; }
+    .delete-btn {
+      background: #fc8181;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .delete-btn:hover { background: #e53e3e; }
+    .empty {
+      text-align: center;
+      color: #aaa;
+      padding: 30px;
+      font-size: 15px;
+    }
+    .clear-btn {
+      width: 100%;
+      margin-top: 15px;
+      background: #e53e3e;
+      padding: 10px;
+    }
+    .clear-btn:hover { background: #c53030; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>📝 قائمة المهام</h1>
+
+  <div class="input-box">
+    <input type="text" id="taskInput" placeholder="أضف مهمة جديدة..." onkeypress="if(event.key==='Enter') addTask()">
+    <button onclick="addTask()">إضافة</button>
+  </div>
+
+  <div class="stats">
+    <span>إجمالي المهام: <b id="total">0</b></span>
+    <span>المنجزة: <b id="done">0</b></span>
+    <span>المتبقية: <b id="remaining">0</b></span>
+  </div>
+
+  <ul class="todo-list" id="todoList">
+    <li class="empty">لا توجد مهام بعد! أضف مهمة جديدة 😊</li>
+  </ul>
+
+  <button class="clear-btn" onclick="clearDone()">🗑️ حذف المنجزة</button>
+</div>
+
+<script>
+  let tasks = [];
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    tasks.push({ id: Date.now(), text, done: false });
+    input.value = '';
+    render();
+  }
+
+  function toggleTask(id) {
+    tasks = tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+    render();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    render();
+  }
+
+  function clearDone() {
+    tasks = tasks.filter(t => !t.done);
+    render();
+  }
+
+  function render() {
+    const list = document.getElementById('todoList');
+    const total = tasks.length;
+    const done = tasks.filter(t => t.done).length;
+    const remaining = total - done;
+
+    document.getElementById('total').textContent = total;
+    document.getElementById('done').textContent = done;
+    document.getElementById('remaining').textContent = remaining;
+
+    if (tasks.length === 0) {
+      list.innerHTML = '<li class="empty">لا توجد مهام بعد! أضف مهمة جديدة 😊</li>';
+      return;
+    }
+
+    list.innerHTML = tasks.map(task => `
+      <li class="todo-item ${task.done ? 'done' : ''}">
+        <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${task.id})">
+        <span>${task.text}</span>
+        <button class="delete-btn" onclick="deleteTask(${task.id})">حذف</button>
+      </li>
+    `).join('');
+  }
+</script>
+</body>
+</html>
